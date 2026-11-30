@@ -9,7 +9,8 @@ if (!isPublicReadonly() && process.env.NODE_ENV !== "production") globalDb.booki
 export const db = new Proxy(client, {
   get(target, property) {
     assertWritable();
-    const value = Reflect.get(target, property);
-    return typeof value === "function" ? value.bind(target) : value;
+    const current = !isPublicReadonly() ? globalDb.bookingDb ?? target : target;
+    const value = Reflect.get(current, property);
+    return typeof value === "function" ? value.bind(current) : value;
   },
 });
