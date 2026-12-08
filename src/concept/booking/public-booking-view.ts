@@ -19,11 +19,19 @@ export interface PublicBookingView {
   freeUntil?: { date: DateKey; time: number };
   /** The last instant (epoch ms) of free change, for a page that is open when it passes; present with `freeUntil`. */
   closesAt?: number;
+  /**
+   * Who can do the treatment and the rooms or chairs it uses, sent only while the visit can be moved and its
+   * treatment is no longer on the booking page (hidden or deleted since), so the page can still offer new times.
+   */
+  moveWith?: { staffIds: string[]; resourceIds: string[] };
 }
+
+const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 export function publicBookingView(state: DemoState, booking: Booking, now = Date.now()): PublicBookingView {
   const service = findService(state, booking.serviceId);
   const open = booking.protection && freeChangeOpen(booking, now);
+  const offered = state.services.some((s) => s.id === booking.serviceId && !s.hidden);
   return {
     serviceId: booking.serviceId, staffId: booking.staffId,
     treatment: service ? serviceCopy(service, state.localization.language).name : "",
@@ -31,5 +39,6 @@ export function publicBookingView(state: DemoState, booking: Booking, now = Date
     date: booking.date, start: booking.start, duration: booking.duration, status: booking.status,
     salon: { phone: state.salon.phone, email: state.salon.email, address: [state.salon.address, state.salon.area].filter(Boolean).join(", ") },
     ...(open ? { freeUntil: freeCancellationDeadline(booking), closesAt: freeChangeCutoff(booking) } : {}),
+    ...(open && service && !offered ? { moveWith: { staffIds: strings(service.staffIds), resourceIds: strings(service.resourceIds) } } : {}),
   };
 }
