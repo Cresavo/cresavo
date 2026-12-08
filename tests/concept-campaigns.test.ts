@@ -6,7 +6,7 @@ import { listServices, offerText, rulesCopy } from "@/concept/campaigns/copy";
 import { defaultPrefill, draftLink, draftOffer, firstSentence, newDraft, resolvePoster } from "@/concept/campaigns/draft";
 import { campaignCode, trackingLink } from "@/concept/campaigns/links";
 import { fitFontSize, wrapText } from "@/concept/campaigns/poster-layout";
-import { parseCampaignRequest, prefillForHoliday, prefillFromQuery, studioHref } from "@/concept/campaigns/prefill";
+import { parseCampaignRequest, prefillForHoliday, prefillFromQuery, startFromQuery, startHref, studioHref } from "@/concept/campaigns/prefill";
 import { quietDay } from "@/concept/campaigns/quiet-day";
 import { estimateAd, reachByChannel, simulateStats } from "@/concept/campaigns/simulate";
 import { toKey } from "@/concept/data/dates";
@@ -140,6 +140,16 @@ describe("campaign requests", () => {
     const holiday = prefillForHoliday(state, state.holidays[0], today);
     expect(studioHref(holiday, true)).toBe(`/studio/more/campaigns/new?holiday=${state.holidays[0].id}`);
     expect(prefillFromQuery(new URL(studioHref(holiday, true), "https://x.test").searchParams, state, today)).toEqual(holiday);
+  });
+
+  it("starts a planned offer on the day chosen in the content calendar", () => {
+    const start = startFromQuery(new URL(startHref("2026-12-03"), "https://x.test").searchParams, today);
+    expect(start).toBe("2026-12-03");
+    expect(defaultPrefill(state, start)).toMatchObject({ from: "2026-12-03", to: "2026-12-16" });
+    expect(prefillFromQuery(new URLSearchParams("start=2026-12-03"), state, today)).toBeNull();
+    for (const qs of ["", "start=2026-11-15", "start=2026-02-30", "start=soon"]) {
+      expect(startFromQuery(new URLSearchParams(qs), today)).toBe(today);
+    }
   });
 
   it("rejects an invalid studio address", () => {

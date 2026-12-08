@@ -32,6 +32,16 @@ export function findGiftCard(state: DemoState, code: string): GiftCard | undefin
   return wanted ? state.giftCards.find((card) => normalizeCode(card.code) === wanted) : undefined;
 }
 
+/**
+ * Whether a typed code is as long as a whole card code, so a code still being typed is not
+ * reported as unknown. Compared without dashes or spaces, against the shortest code this
+ * business has issued or would issue now.
+ */
+export function isCompleteCode(state: DemoState, code: string): boolean {
+  const codes = [giftCardCode(codePrefix(state), 0), ...state.giftCards.map((card) => card.code)];
+  return normalizeCode(code).length >= Math.min(...codes.map((issued) => normalizeCode(issued).length));
+}
+
 /** A final fee decision or deposit refund permanently returns gift-card credit. */
 export function returnRedemptions(cards: GiftCard[], bookingIds: ReadonlySet<string>): GiftCard[] {
   return cards.map(card => card.redemptions.some(r => !r.returned && bookingIds.has(r.bookingId))

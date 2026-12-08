@@ -30,7 +30,7 @@ export default async function Home({
   const readOnly = isPublicReadonly();
   return <main className="two-track-page">
     <header className="customer-header">
-      <Link className="salon-brand" href="/"><Wordmark className="w-[112px]" /><span>{t("Find a salon. Make time.", "Hitta salong. Ta dig tid.")}</span></Link>
+      <Link className="salon-brand" href="/"><Wordmark className="w-28" /><span>{t("Find a salon. Make time.", "Hitta salong. Ta dig tid.")}</span></Link>
       <nav aria-label={t("About and workspace", "Om och arbetsyta")}>
         <Link href="/boka/salong-eko">{t("Customer page demo", "Kundsida (demo)")}</Link>
         <Link href="/studio">{t("Owner studio demo", "Ägarstudio (demo)")}</Link>

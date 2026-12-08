@@ -16,7 +16,7 @@ import { useStudio } from "../use-studio";
 import { BookingBlock, DRAG_TYPE } from "./block";
 import { carriesBooking, useBookingDrop } from "./drop";
 import { LunchLabel, LunchWash, lunchSpan } from "./lunch";
-import { snapMinutes } from "./gap";
+import { closedAt, snapMinutes } from "./gap";
 import { calendarRange, calendarScale, HourLines, NowLine, TimeAxis, useTextScale } from "./time-axis";
 
 const PX_PER_MIN = 1.25;
@@ -60,16 +60,18 @@ export function DayGrid({ date, staff, resourceId, onOpen }: { date: DateKey; st
     snapMinutes(from + (event.clientY - event.currentTarget.getBoundingClientRect().top) / scale);
 
   // The shaded hours and lunch cannot be booked, so a tap there says why instead of opening a form that cannot be confirmed.
-  const onColumnClick = (person: Staff, shift: Interval) => (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget) return;
-    const start = minuteAt(event);
-    if (start < shift.start || start >= shift.end) {
+  const openDraft = (person: Staff, shift: Interval, start: number) => {
+    const closed = closedAt(start, shift, lunch);
+    if (closed === "shift") {
       showToast(t("calendar.outsideShift", { name: person.firstName, from: formatTime(shift.start), to: formatTime(shift.end) }));
-    } else if (lunch && start >= lunch.start && start < lunch.end) {
+    } else if (closed === "lunch" && lunch) {
       showToast(t("calendar.lunchClosed", { from: formatTime(lunch.start), to: formatTime(lunch.end) }));
     } else {
       onOpen({ kind: "new", preset: { staffId: person.id, date, start } });
     }
+  };
+  const onColumnClick = (person: Staff, shift: Interval) => (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) openDraft(person, shift, minuteAt(event));
   };
 
   const onDrop = (person: Staff) => (event: DragEvent<HTMLDivElement>) => {
@@ -125,7 +127,7 @@ export function DayGrid({ date, staff, resourceId, onOpen }: { date: DateKey; st
                     height={booking.duration * scale - 2}
                     scale={scale}
                     onOpen={() => onOpen({ kind: "booking", id: booking.id })}
-                    onGapOpen={(start) => onOpen({ kind: "new", preset: { staffId: person.id, date, start } })}
+                    onGapOpen={shift ? (start) => openDraft(person, shift, start) : undefined}
                   />
                 ))}
               </div>

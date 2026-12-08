@@ -83,7 +83,7 @@ export function PageEditor() {
                   onChange={changeSections} onInstagram={(instagram) => change({ instagram })} onAbout={(about) => change({ about })} />
               </Block>
               <p className="text-meta text-text-secondary">
-                {t("pageEditor.cssMoved")} <Link href={`${ADVANCED_PAGE}#styling`} className="inline-flex min-h-target min-w-target items-center font-medium text-text underline">{t("nav.advanced")}</Link>
+                {t(state.page.css.trim() ? "pageEditor.cssInUse" : "pageEditor.cssMoved")} <Link href={`${ADVANCED_PAGE}#styling`} className="inline-flex min-h-target min-w-target items-center font-medium text-text underline">{t("nav.advanced")}</Link>
               </p>
             </div>
           </StickyActionBar>

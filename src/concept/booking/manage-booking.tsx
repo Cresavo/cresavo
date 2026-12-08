@@ -15,12 +15,12 @@ import { useSalonNow } from "../use-now";
 import type { PublicBookingView } from "./public-booking-view";
 import type { OpenSlot } from "./suggest";
 import { mapLink } from "./links";
+import { moveState } from "./move-state";
 import { TimePicker } from "./time-picker";
 
 type Change = "cancel" | "move";
 type Problem = { key: MessageKey; minutes?: number };
 
-const BUSY_BLOCK = /^busy-/;
 /** The longest a timer waits in one go; the cutoff may be weeks away. */
 const TICK_MS = 60_000;
 
@@ -79,12 +79,7 @@ export function ManageBooking({ slug, id, token, view, onChanged }: {
     return () => clearTimeout(timer);
   }, [closesAt, closed]);
 
-  // The page's busy times include this visit; under its own reference and treatment they are the booking being moved, which `TimePicker` leaves out.
-  const state = useMemo(() => salon && {
-    ...salon,
-    bookings: salon.bookings.map((b) => BUSY_BLOCK.test(b.id) && b.staffId === view.staffId && b.date === view.date && b.start === view.start && b.duration === view.duration
-      ? { ...b, id, serviceId: view.serviceId } : b),
-  }, [salon, view, id]);
+  const state = useMemo(() => salon && moveState(salon, view, id), [salon, view, id]);
 
   const expected = { staffId: view.staffId, date: view.date, start: view.start };
   const address = `/api/public/salons/${encodeURIComponent(slug)}/bookings/${encodeURIComponent(id)}`;

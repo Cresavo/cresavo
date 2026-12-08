@@ -247,3 +247,13 @@ describe("edit and provenance (Codex #5)", () => {
     expect(actions.sourceFor(undefined)).toBe("assistant");
   });
 });
+
+describe("dictation into a typed draft", () => {
+  it("adds the spoken words after the draft instead of replacing it", async () => {
+    const { withDictation } = await import("@/concept/studio/assistant/dictation");
+    expect(withDictation("Move Anna to", "Friday at ten")).toBe("Move Anna to Friday at ten");
+    expect(withDictation("Move Anna to  ", " Friday ")).toBe("Move Anna to Friday");
+    expect(withDictation("", "book Anna")).toBe("book Anna");
+    expect(withDictation("Move Anna", "")).toBe("Move Anna");
+  });
+});

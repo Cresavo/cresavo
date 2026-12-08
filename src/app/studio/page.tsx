@@ -53,6 +53,11 @@ export default function TodayPage() {
   const count = dayBookings(state, today, viewer?.id).length;
 
   const empty = !!state.industry && !state.bookings.length;
+  // The first booking starts right here when the viewer has something to book; otherwise the next setup step.
+  const bookable = state.services.some((service) => !viewer || service.staffIds.includes(viewer.id));
+  const firstBooking = bookable
+    ? <Button onClick={() => setSheet({ kind: "new", preset: { date: today, staffId: viewer?.id } })}>{t("calendar.newBooking")}</Button>
+    : viewer ? undefined : <ButtonLink href="/studio/more/services">{t("services.add")}</ButtonLink>;
   // Figures about the day only mean something once there are real bookings, not just examples.
   const hasRealBookings = state.bookings.some((booking) => !booking.example);
   const person = viewer ?? state.staff[0];
@@ -72,7 +77,8 @@ export default function TodayPage() {
       {/* The day is the page: the schedule in the main column with the next customer inside it, and the morning
           brief beside it on a wide screen. On a phone both columns are one list: the tour, then the brief, then
           the day, with the day's figures last. Spacing and a few hairlines group things; nothing sits in a card. */}
-      {empty ? <EmptyState icon={<CalendarOff size={22} />} title={t("setup.empty.today")} action={<ButtonLink href={state.services.length ? "/studio/calendar" : "/studio/more/services"}>{t(state.services.length ? "nav.calendar" : "services.add")}</ButtonLink>} /> : <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(18rem,28vw,24rem)] lg:gap-16">
+      {empty ? <EmptyState icon={<CalendarOff size={22} />} title={t("setup.empty.today")}
+        text={bookable || !viewer ? undefined : t("newBooking.noStaffTreatments", { name: viewer.firstName })} action={firstBooking} /> : <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(18rem,28vw,24rem)] lg:gap-16">
         <div className="min-w-0 max-lg:contents lg:flex lg:flex-col lg:gap-8">
           {role === "owner" && !state.industry && tour.open && <div className="max-lg:-order-2"><DemoTour close={tour.close} /></div>}
           {/* On a phone the day comes first; the day's figures follow it. */}

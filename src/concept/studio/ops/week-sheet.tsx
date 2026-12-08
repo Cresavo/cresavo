@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { WEEK_ORDER } from "../../data/dates";
 import type { Staff } from "../../data/types";
 import { t, words } from "../../i18n";
@@ -46,13 +47,19 @@ export function WeekSheet({ person, onClose }: { person: Staff; onClose: () => v
               on={!!shift}
               switchLabel={t("schedule.works", { day: name })}
               off={opening ? t("calendar.off") : t("calendar.closed")}
-              onToggle={() => opening && setWeek({ ...week, [d]: shift ? null : { start: opening.open, end: opening.close } })}
+              locked={!opening && !shift}
+              onToggle={() => setWeek({ ...week, [d]: shift || !opening ? null : { start: opening.open, end: opening.close } })}
             >
               <TimeRange label={name} from={(shift ?? FALLBACK).start} to={(shift ?? FALLBACK).end} onChange={(start, end) => setWeek({ ...week, [d]: { start, end } })} />
             </DayRow>
           );
         })}
         {!valid && <p className="text-sm text-danger">{t("hours.invalid")}</p>}
+        {WEEK_ORDER.some((d) => !state.salon.hours[d]) && (
+          <p className="text-sm text-text-secondary">
+            {t("schedule.closedDays")} <Link href="/studio/more/settings/hours" className="inline-flex min-h-target items-center font-medium text-text underline">{t("settings.section.hours")}</Link>
+          </p>
+        )}
       </div>
     </Sheet>
   );

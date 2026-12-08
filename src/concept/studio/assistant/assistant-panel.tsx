@@ -15,6 +15,7 @@ import { cx } from "../../ui/cx";
 import { replyUndoBlockReason } from "./reply-actions";
 import { ReplyCardView, type CardActions } from "./reply-card";
 import { canSpeak, stopSpeaking } from "./speak";
+import { withDictation } from "./dictation";
 import { closeAssistant, setSpeak, takeListen, takePendingQuestion } from "./thread-store";
 import { useAssistant } from "./use-assistant";
 import { undoBlockMessageKey } from "../log/undo-toast";
@@ -86,6 +87,12 @@ function PanelBody({ assistant: plain, talk }: { assistant: ReturnType<typeof us
   const input = useRef<HTMLTextAreaElement>(null);
   const speech = useSpeech({
     onText: (heard) => {
+      // With a typed draft, the spoken words join it in the box to be read over and sent by hand.
+      if (text.trim()) {
+        setText(withDictation(text, heard));
+        input.current?.focus();
+        return;
+      }
       setText("");
       send(heard, "voice");
     },
@@ -127,6 +134,9 @@ function PanelBody({ assistant: plain, talk }: { assistant: ReturnType<typeof us
     input.current?.focus();
   };
 
+  const listening = speech.listening || talk.listening;
+  const interim = speech.interim || talk.interim;
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     send(text);
@@ -164,13 +174,13 @@ function PanelBody({ assistant: plain, talk }: { assistant: ReturnType<typeof us
             variant="composer"
             ref={input}
             rows={1}
-            value={speech.listening || talk.listening ? speech.interim || talk.interim : text}
-            readOnly={speech.listening || talk.listening}
+            value={listening ? withDictation(speech.listening ? text : "", interim) : text}
+            readOnly={listening}
             onChange={(event) => setText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
             }}
-            placeholder={speech.listening || talk.listening ? t("command.listening") : t("assistant.placeholder")}
+            placeholder={listening ? t("command.listening") : t("assistant.placeholder")}
             aria-label={t("assistant.message")}
             enterKeyHint="send"
             className="max-h-32"

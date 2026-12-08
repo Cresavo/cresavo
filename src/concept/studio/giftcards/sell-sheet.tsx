@@ -60,7 +60,7 @@ export function SellGiftCardSheet({ onClose, onSold }: { onClose: () => void; on
             ))}
           </div>
           <Field width="number" label={t("giftcards.amountOther")} hint={t("giftcards.amountHint", { min: MIN_AMOUNT, max: MAX_AMOUNT })}>
-            <TextInput type="number" inputMode="numeric" min={MIN_AMOUNT} max={MAX_AMOUNT} step={50} value={Number.isNaN(amount) ? "" : amount} onChange={(event) => setAmount(event.target.valueAsNumber)} />
+            <TextInput type="number" inputMode="numeric" min={MIN_AMOUNT} max={MAX_AMOUNT} step={1} value={Number.isNaN(amount) ? "" : amount} onChange={(event) => setAmount(event.target.valueAsNumber)} />
           </Field>
         </div>
         <Field width="short" label={t("giftcards.recipient")}>

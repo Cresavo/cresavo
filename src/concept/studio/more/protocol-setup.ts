@@ -16,6 +16,15 @@ export async function fetchProtocolInfo(): Promise<ProtocolInfo> {
   return (await response.json()) as ProtocolInfo;
 }
 
+export type McpStatus = "available" | "checking" | "unavailable" | "closed";
+
+/** MCP is available only once discovery has confirmed this server's configuration; until then it is checking or unavailable. */
+export function mcpStatus(info: ProtocolInfo | undefined, failed: boolean | undefined, publicDemo: boolean): McpStatus {
+  if (publicDemo) return "closed";
+  if (!info) return failed ? "unavailable" : "checking";
+  return info.mcp.token === "missing" ? "closed" : "available";
+}
+
 /** The token as it goes into a shell command: the demo token itself, or the variable that holds the configured one. */
 export function shellToken(info: ProtocolInfo): string {
   return info.mcp.devToken ?? "$CONCEPT_MCP_TOKEN";

@@ -64,7 +64,7 @@ test("Advanced is one quiet entry at the end of More and of Settings, and holds 
 
   await page.goto("/studio/more/settings");
   const sections = page.getByRole("main").getByRole("link");
-  await expect(page.getByRole("heading", { name: "Appearance and language" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Studio language and appearance" })).toBeVisible();
   for (const name of ["Salon", "Opening hours and closed days", "Reminders and cancellations", "Your booking link"]) {
     await expect(sections.filter({ hasText: name }).first(), name).toBeVisible();
   }

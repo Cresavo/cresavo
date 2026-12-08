@@ -7,7 +7,7 @@ import { freeStarts, isFree, needOf, processingGap, staffIntervals, workMinutes 
 import { applyAction } from "@/concept/log/capture";
 import { undoBlockReason, undoEntry } from "@/concept/log/undo";
 import { openSlots } from "@/concept/booking/suggest";
-import { minuteInGap } from "@/concept/studio/calendar/gap";
+import { closedAt, minuteInGap } from "@/concept/studio/calendar/gap";
 import { liveSlot } from "@/concept/studio/inbox/live-slot";
 import { publicView, utilisation } from "@/concept/selectors";
 import { restoreEntry } from "@/concept/trash/trash";
@@ -279,6 +279,16 @@ describe("review fixes", () => {
     expect(minuteInGap(gap, 44, 1.25)).toBe(hm(11));
     expect(minuteInGap(gap, 500, 1.25)).toBe(hm(11, 29));
     expect(minuteInGap({ start: hm(10, 35), end: hm(11, 30) }, 0, 1.25)).toBe(hm(10, 35));
+  });
+
+  it("refuses a tap outside the shift or during lunch before opening a draft", () => {
+    const shift = { start: hm(9), end: hm(17) };
+    const lunch = { start: hm(12), end: hm(13) };
+    expect(closedAt(hm(8, 45), shift, lunch)).toBe("shift");
+    expect(closedAt(hm(17), shift, lunch)).toBe("shift");
+    expect(closedAt(hm(12, 30), shift, lunch)).toBe("lunch");
+    expect(closedAt(hm(13), shift, lunch)).toBeNull();
+    expect(closedAt(hm(12, 30), shift, null)).toBeNull();
   });
 
   it("does not count work during lunch as occupancy", () => {

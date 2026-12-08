@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, PlugZap, RotateCcw } from "lucide-react";
 import { PUBLIC_DEMO } from "../../ai/api-client";
 import { t, type MessageKey } from "../../i18n";
@@ -11,10 +11,10 @@ import { SegmentedControl } from "../../ui/controls";
 import { EmptyState } from "../../ui/empty-state";
 import { SkeletonCard, SkeletonGroup } from "../../ui/feedback";
 import { showToast } from "../../ui/toast";
-import { claudeCodeCommand, claudeDesktopConfig, fetchProtocolInfo, shellToken, type ProtocolInfo } from "./protocol-setup";
+import { claudeCodeCommand, claudeDesktopConfig, fetchProtocolInfo, mcpStatus, shellToken, type McpStatus, type ProtocolInfo } from "./protocol-setup";
 
 type Client = "claude-code" | "claude-desktop" | "chatgpt";
-type Status = "available" | "closed" | "lab" | "planned";
+type Status = McpStatus | "lab" | "planned";
 
 const CLIENTS: { value: Client; label: MessageKey }[] = [
   { value: "claude-code", label: "data.setup.code" },
@@ -23,7 +23,7 @@ const CLIENTS: { value: Client; label: MessageKey }[] = [
 ];
 
 // A protocol's status is a plain word; only the one that works today is set in the primary ink.
-const STATUS_TONE = { available: "accent", closed: "neutral", lab: "neutral", planned: "neutral" } as const;
+const STATUS_TONE = { available: "accent", checking: "neutral", unavailable: "warn", closed: "neutral", lab: "neutral", planned: "neutral" } as const;
 
 function CopyField({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
@@ -85,22 +85,27 @@ const TOKEN_TEXT: Record<ProtocolInfo["mcp"]["token"], MessageKey> = {
   missing: "data.token.missing",
 };
 
-/** The server's protocol paths and token status; `failed` when it could not be read. */
+/** The server's protocol paths and token status; `failed` when it could not be read, `retry` to read them again. */
 export function useProtocolInfo() {
   const [result, setResult] = useState<{ info?: ProtocolInfo; failed?: boolean }>({});
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     fetchProtocolInfo().then(
       (info) => setResult({ info }),
       () => setResult({ failed: true }),
     );
+  }, [attempt]);
+  const retry = useCallback(() => {
+    setResult({});
+    setAttempt((count) => count + 1);
   }, []);
-  return result;
+  return { ...result, retry };
 }
 
 /** How to connect Claude or ChatGPT to the demo business over MCP. */
-export function ConnectSection({ info, failed }: { info?: ProtocolInfo; failed?: boolean }) {
+export function ConnectSection({ info, failed, onRetry }: { info?: ProtocolInfo; failed?: boolean; onRetry: () => void }) {
   const [client, setClient] = useState<Client>("claude-code");
-  if (failed) return <EmptyState icon={<PlugZap size={22} />} title={t("data.unavailable")} />;
+  if (failed) return <EmptyState icon={<PlugZap size={22} />} title={t("data.unavailable")} action={<Button size="sm" variant="secondary" onClick={onRetry}>{t("data.retry")}</Button>} />;
   if (!info) return <SkeletonGroup><SkeletonCard lines={5} /></SkeletonGroup>;
   const endpoint = `${window.location.origin}${info.paths.mcp}`;
   return (
@@ -120,9 +125,9 @@ export function ConnectSection({ info, failed }: { info?: ProtocolInfo; failed?:
 }
 
 /** Each protocol with its status, and where its discovery document lives. */
-export function ProtocolList({ info }: { info?: ProtocolInfo }) {
+export function ProtocolList({ info, failed }: { info?: ProtocolInfo; failed?: boolean }) {
   const rows: { name: MessageKey; description: MessageKey; status: Status; href?: string }[] = [
-    { name: "data.protocol.name.mcp", description: "data.protocol.mcp", status: PUBLIC_DEMO || info?.mcp.token === "missing" ? "closed" : "available" },
+    { name: "data.protocol.name.mcp", description: "data.protocol.mcp", status: mcpStatus(info, failed, PUBLIC_DEMO) },
     { name: "data.protocol.name.a2a", description: "data.protocol.a2a", status: "lab", href: info?.paths.agentCard },
     { name: "data.protocol.name.usp", description: "data.protocol.usp", status: "lab", href: info?.paths.usp },
     { name: "data.protocol.name.ucp", description: "data.protocol.ucp", status: "planned" },

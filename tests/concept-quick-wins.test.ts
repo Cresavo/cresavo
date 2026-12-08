@@ -248,7 +248,7 @@ it.each(["EUR", "GBP", "USD"])("uses %s for reminder prices, monthly cost and va
   expect(propsOf(render(), Field)[0].hint).toBe(copy("reminders.invalidPrice", { max: money.format(999.99) }));
 });
 
-it("shows the live gift card balance but creates a failure reference only on blur", () => {
+it("shows the live gift card balance but reports an unknown code only when complete or looked up", () => {
   const state = sellGiftCard({ ...fixture, bookings: [booking] }, {
     amount: 500, recipient: "Fictional recipient", message: "", date: now.today,
   });
@@ -261,6 +261,12 @@ it("shows the live gift card balance but creates a failure reference only on blu
     expect(propsOf(render(), ActionFailure)).toEqual([]);
   }
   expect(elements(render()).some(node => node.type === "p" && node.props.children === copy("giftcards.payBalance", { amount: formatMoney(500) }))).toBe(true);
+  // A partial code stays neutral when the field loses focus; Enter is an explicit lookup.
+  edit(input(), card.code.slice(0, 4).replace(/./, "Z"));
+  input().onBlur?.({} as never);
+  expect(propsOf(render(), ActionFailure)).toEqual([]);
+  input().onKeyDown?.({ key: "Enter" } as never);
+  expect(propsOf(render(), ActionFailure)[0].failure.reason).toBe("giftcards.payNotFound");
   edit(input(), "TEST-INVALID");
   expect(propsOf(render(), ActionFailure)).toEqual([]);
   input().onBlur?.({} as never);

@@ -238,7 +238,7 @@ function Sidebar({ state, pathname, role }: { state: DemoState; pathname: string
       <Link href="/studio" aria-label={t("shell.home")} className="flex min-h-target items-center px-3">
         <Wordmark label="" className="w-32" />
       </Link>
-      <p className="mt-2 truncate px-3 text-sm font-semibold">{state.salon.name}</p>
+      <p className="mt-2 break-words px-3 text-sm font-semibold">{state.salon.name}</p>
       {/* The page customers see is one click away from anywhere in the studio. */}
       <a href={`/boka/${state.salon.slug}`} target="_blank" rel="noreferrer" data-help-id="shell.view-page" className="flex min-h-target items-center gap-2 rounded-md px-3 text-meta text-text-secondary underline decoration-1 underline-offset-4 hover:text-text">
         {t("quick.viewPage")}
