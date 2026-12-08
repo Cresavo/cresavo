@@ -281,8 +281,7 @@ describe("export and erasure of shared and older data", () => {
     expect(data.consents.bookingTerms).toEqual([]);
     expect(data.reviewBeforeSending.bookings).toHaveLength(1);
     expect(data.reviewBeforeSending.warning).toMatch(/Check these records/);
-    const { reviewBeforeSending: _review, ...main } = data;
-    expect(JSON.stringify(main)).not.toContain("kollega@example.test");
+    expect(JSON.stringify({ ...data, reviewBeforeSending: undefined })).not.toContain("kollega@example.test");
     // A visit made with their own address stays in the main section.
     const own = { ...state, bookings: state.bookings.map((b) => (b.customerId === mine.id ? { ...b, publicRef: "ref-1" } : b)) };
     expect(customerExport(own, mine.id, stamp)!.bookings).toHaveLength(1);
