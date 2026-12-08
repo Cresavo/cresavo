@@ -58,8 +58,7 @@ the documentation. For a short overview, start with the
 
 | Document | What it covers |
 |---|---|
-| [OPEN_SOURCE_LAUNCH](OPEN_SOURCE_LAUNCH.md), [LAUNCH_PLAN](LAUNCH_PLAN.md), [LAUNCH_CHECKLIST](LAUNCH_CHECKLIST.md) | Open-source launch material |
-| [launch/](launch/) | Post drafts for the launch |
+| [LAUNCH_CHECKLIST](LAUNCH_CHECKLIST.md) | Repository settings and release steps for the open-source launch |
 | [WAITLIST](WAITLIST.md) | Launch waiting list |
 | [releases/](releases/) | Release notes per version |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Full changelog |

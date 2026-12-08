@@ -28,10 +28,9 @@ which is coming soon. Introduce optional AI after the everyday salon workflow.
 - `src/concept/brand.ts` holds the product name and tagline (`BRAND`) and the
   assistant label (`ASSISTANT`). Every user-facing mention reads from there;
   `tests/brand.test.ts` fails if the name is written out anywhere else in `src/`.
-- `design/brand/cresavo-v0.1/` is the brand concept (wordmark, symbol
-  concepts, tokens, typography, voice). `design/brand/libovo-v0.9/` is the
-  earlier kit. Both are kept verbatim; do not edit them. A new version goes
-  into its own folder.
+- `design/brand/cresavo-v0.1/` is the brand kit (wordmark, icons, tokens,
+  typography, voice). It is kept verbatim; do not edit it. A new version goes
+  into its own folder. Earlier kits and logo concepts are in the Git history.
 - The design tokens in code are `src/concept/ui/brand-theme.css`, checked
   against the kit's `tokens/colors.json`; the application stylesheet is
   [brand-theme.css](../src/concept/ui/brand-theme.css).

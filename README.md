@@ -1,8 +1,8 @@
 # Cresavo
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="design/concepts/logo-v3-codex/selected-inter-regular/wordmark-white.svg">
-  <img src="public/brand/studio-wordmark.svg" alt="Cresavo" width="220">
+  <source media="(prefers-color-scheme: dark)" srcset="design/brand/cresavo-v0.1/wordmark/cresavo-wordmark-dark.svg">
+  <img src="design/brand/cresavo-v0.1/wordmark/cresavo-wordmark-light.svg" alt="Cresavo" width="220">
 </picture>
 
 **More time. On your terms.**
