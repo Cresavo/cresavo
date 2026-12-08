@@ -1,6 +1,6 @@
 # Launch checklist (owner steps)
 
-The [open-source launch guide](OPEN_SOURCE_LAUNCH.md) summarizes the preparation. These steps are GitHub
+These steps are GitHub
 settings and decisions that only Niclas makes; agents never change settings
 or visibility. Do them in this order. Click paths are for github.com as of
 November 2026; items marked **(verify)** may be worded differently in the
