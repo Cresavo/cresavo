@@ -13,7 +13,7 @@ import { createDemoState } from "@/concept/data/generate";
 import { setLocale, setVocabulary, t, tc, term } from "@/concept/i18n";
 import { en } from "@/concept/i18n/en";
 import { formatDayLong, formatMoney, formatNumber, formatTime, setCurrency } from "@/concept/i18n/format";
-import { salonCopy, studioSalonCopy } from "@/concept/i18n/salon-eko-copy";
+import { salonCopy, staffLine, studioSalonCopy } from "@/concept/i18n/salon-eko-copy";
 import { sv } from "@/concept/i18n/sv";
 import { interpretCommand } from "@/concept/intent";
 import { getPack } from "@/concept/packs";
@@ -150,6 +150,14 @@ describe("concept languages", () => {
     expect(studioSalonCopy(swedishBusiness, "en").inbox.find(({ id }) => id === "i-presentkort"))
       .toMatchObject({ title: "Question about gift cards", draftReply: expect.stringContaining("Vi har presentkort") });
     expect(salonCopy(swedishBusiness, "sv").reviews[0].text).toBe(studio.reviews[0].text);
+  });
+
+  it("translates demo staff roles on the card line, keeps custom text and joins only filled fields", () => {
+    expect(staffLine({ title: "Stylist", role: "Owner" }, "sv")).toBe(`Stylist · ${sv.messages["fixture.eko.staff.owner"]}`);
+    expect(staffLine({ title: "Stylist", role: sv.messages["fixture.eko.staff.employee"] }, "en")).toBe("Stylist · Employee");
+    expect(staffLine({ title: "Frisör", role: "Delägare" }, "en")).toBe("Frisör · Delägare");
+    expect(staffLine({ title: "", role: "Owner" }, "en")).toBe("Owner");
+    expect(staffLine({ title: "", role: " " }, "sv")).toBe("");
   });
 
   it.each([

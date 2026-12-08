@@ -7,7 +7,7 @@ import { POST as a2aPost } from "@/app/api/concept/a2a/route";
 import { GET as agentCard } from "@/app/api/concept/a2a/agent-card.json/route";
 import { GET as uspProfile } from "@/app/api/concept/usp/route";
 import { GET as protocolStatus } from "@/app/api/concept/protocols/route";
-import { claudeCodeCommand, claudeDesktopConfig, shellToken } from "@/concept/studio/more/protocol-setup";
+import { claudeCodeCommand, claudeDesktopConfig, mcpStatus, shellToken } from "@/concept/studio/more/protocol-setup";
 import { BRAND } from "@/concept/brand";
 import { addDays, formatTime } from "@/concept/data/dates";
 import { freeStarts } from "@/concept/data/slots";
@@ -231,6 +231,15 @@ describe("setup snippets", () => {
     const info = { paths, mcp: { token: "env" as const } };
     expect(claudeCodeCommand(endpoint, shellToken(info))).toContain("Bearer $CONCEPT_MCP_TOKEN");
     expect(claudeDesktopConfig(endpoint, info)).toContain("<your CONCEPT_MCP_TOKEN>");
+  });
+
+  it("shows MCP as available only after discovery confirms the configuration", () => {
+    const info = { paths, mcp: { token: "env" as const } };
+    expect(mcpStatus(undefined, undefined, false)).toBe("checking");
+    expect(mcpStatus(undefined, true, false)).toBe("unavailable");
+    expect(mcpStatus(info, false, false)).toBe("available");
+    expect(mcpStatus({ paths, mcp: { token: "missing" as const } }, false, false)).toBe("closed");
+    expect(mcpStatus(info, false, true)).toBe("closed");
   });
 
   it("the protocol status route only ever exposes the public development token", async () => {

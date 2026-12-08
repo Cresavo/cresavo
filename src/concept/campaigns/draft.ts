@@ -68,15 +68,15 @@ export const latestSignOff = (state: Pick<DemoState, "campaigns">) => state.camp
 /** The poster of the most recently made campaign (new campaigns come first). */
 export const latestPoster = (state: Pick<DemoState, "campaigns">) => state.campaigns.find((campaign) => campaign.poster)?.poster;
 
-/** Used when the studio opens without a request: the first treatment, a modest offer for two weeks. */
-export function defaultPrefill(state: DemoState, today: DateKey): CampaignPrefill {
+/** Used when the studio opens without a request: the first treatment, a modest offer for two weeks from `start`. */
+export function defaultPrefill(state: DemoState, start: DateKey): CampaignPrefill {
   const service = state.services[0];
   return {
     name: service ? t("campaigns.name.discount", { percent: 10, service: service.name }) : "",
     serviceIds: service ? [service.id] : [],
     discountPercent: 10,
-    from: today,
-    to: addDays(today, 13),
+    from: start,
+    to: addDays(start, 13),
   };
 }
 

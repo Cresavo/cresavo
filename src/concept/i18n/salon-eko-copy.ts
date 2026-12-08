@@ -65,6 +65,12 @@ function staffCopy(person: Staff, language: Locale): Staff {
   };
 }
 
+/** A staff card's "title · role" line: the demo role labels follow the language, custom text stays as typed, empty fields are left out. */
+export function staffLine(person: Pick<Staff, "title" | "role">, language: Locale): string {
+  const role = fixtureField(fixtureField(person.role, "fixture.eko.staff.owner", language), "fixture.eko.staff.employee", language);
+  return [person.title, role].map((part) => part.trim()).filter(Boolean).join(" · ");
+}
+
 function fixtureKeys(prefix: string): MessageKey[] {
   return (Object.keys(en.messages) as MessageKey[]).filter((key) => key.startsWith(prefix));
 }

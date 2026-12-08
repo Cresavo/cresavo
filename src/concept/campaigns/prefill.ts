@@ -1,4 +1,4 @@
-import { addDays, diffDays, fromKey, toKey } from "../data/dates";
+import { addDays, diffDays, fromKey, isDateKey, toKey } from "../data/dates";
 import { holidayNames } from "../data/holidays";
 import type { DateKey, DemoState, Holiday } from "../data/types";
 import { t, translate } from "../i18n";
@@ -102,6 +102,15 @@ export function studioHref(prefill: CampaignPrefill, holidayOnly = false): strin
     to: prefill.to,
   });
   return `${base}?${params}`;
+}
+
+/** The studio address for an offer that starts on a day picked in the content calendar. */
+export const startHref = (day: DateKey) => `/studio/more/campaigns/new?start=${day}`;
+
+/** The start day carried by `startHref`: a real date from today on, otherwise today. */
+export function startFromQuery(params: URLSearchParams, today: DateKey): DateKey {
+  const start = params.get("start") ?? "";
+  return isDateKey(start) && start >= today ? start : today;
 }
 
 /** Reads the studio address back; unknown or invalid values give null. */

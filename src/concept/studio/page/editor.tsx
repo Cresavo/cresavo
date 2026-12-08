@@ -52,6 +52,7 @@ export function PageEditor() {
     showUndoToast(t("pageEditor.saved"), logId, () => setDraft(JSON.parse(saved) as PageConfig));
   };
 
+  const status = <p className="min-w-0 basis-full text-meta text-text-secondary sm:flex-1 sm:basis-auto" aria-live="polite">{dirty ? t("pageEditor.unsaved") : t("pageEditor.upToDate")}</p>;
   const buttons = (width?: "responsive") => <>
     <Button variant="ghost" width={width} icon={<Undo2 size={18} />} disabled={!dirty} onClick={() => setDraft(state.page)}>{t("pageEditor.discard")}</Button>
     <Button width={width} icon={<Save size={18} />} disabled={!dirty} onClick={save}>{t("pageEditor.save")}</Button>
@@ -71,10 +72,7 @@ export function PageEditor() {
       />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className={view === "edit" ? "studio-page-editor min-w-0 md:max-w-form" : "studio-page-editor hidden min-w-0 md:max-w-form lg:block"}>
-          <StickyActionBar label={t("pageEditor.view.edit")} actions={<>
-            <p className="min-w-0 basis-full text-meta text-text-secondary sm:flex-1 sm:basis-auto">{dirty ? t("pageEditor.unsaved") : t("pageEditor.upToDate")}</p>
-            {buttons("responsive")}
-          </>}>
+          <StickyActionBar label={t("pageEditor.view.edit")} actions={<>{status}{buttons("responsive")}</>}>
             <div className="space-y-6">
               <div data-help-id="booking-page.editor"><Block title={t("pageEditor.templates.title")}><TemplatePicker page={draft} onPick={(id) => setDraft((current) => applyTemplate(current, id))} /></Block></div>
               <Block title={t("pageEditor.look.title")}><ThemeControls theme={draft.theme} onChange={theme} /></Block>
@@ -83,15 +81,15 @@ export function PageEditor() {
                   onChange={changeSections} onInstagram={(instagram) => change({ instagram })} onAbout={(about) => change({ about })} />
               </Block>
               <p className="text-meta text-text-secondary">
-                {t("pageEditor.cssMoved")} <Link href={`${ADVANCED_PAGE}#styling`} className="inline-flex min-h-target min-w-target items-center font-medium text-text underline">{t("nav.advanced")}</Link>
+                {t(state.page.css.trim() ? "pageEditor.cssInUse" : "pageEditor.cssMoved")} <Link href={`${ADVANCED_PAGE}#styling`} className="inline-flex min-h-target min-w-target items-center font-medium text-text underline">{t("nav.advanced")}</Link>
               </p>
             </div>
           </StickyActionBar>
         </div>
         <div className={view === "preview" ? "lg:sticky lg:top-4" : "hidden lg:sticky lg:top-4 lg:block"}>
           <Preview page={draft} slug={state.salon.slug} />
-          {/* A phone shows one panel at a time: saving must not need a trip back to the controls. */}
-          {dirty && <div className="studio-page-preview-actions z-sticky mt-3 flex justify-end gap-2 rounded-lg bg-surface p-2 ring-1 ring-hairline lg:hidden">{buttons()}</div>}
+          {/* A phone shows one panel at a time: the same status and Save stay with the preview, above the bottom navigation. */}
+          {dirty && <div className="studio-page-preview-actions z-sticky mt-3 flex flex-wrap items-center justify-end gap-2 rounded-lg bg-surface p-2 ring-1 ring-hairline lg:hidden">{status}{buttons()}</div>}
         </div>
       </div>
     </div>

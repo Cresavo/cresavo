@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CalendarHeart, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { monthGrid, shiftMonth, type CalendarDay } from "../../campaigns/calendar";
-import { prefillForHoliday, studioHref } from "../../campaigns/prefill";
+import { prefillForHoliday, startHref, studioHref } from "../../campaigns/prefill";
 import type { DateKey } from "../../data/types";
 import { t, words } from "../../i18n";
 import { formatDate, formatMonth } from "../../i18n/format";
@@ -60,7 +60,7 @@ export function ContentCalendar() {
             title={p.name} meta={p.channels.map((c) => t(`channel.${c}`)).join(", ")} />
         ))}
         {day.date >= today && (
-          <ButtonLink size="sm" variant="ghost" icon={<Plus size={16} />} href="/studio/more/campaigns/new">{t("campaigns.calendar.plan")}</ButtonLink>
+          <ButtonLink size="sm" variant="ghost" icon={<Plus size={16} />} href={startHref(day.date)}>{t("campaigns.calendar.plan")}</ButtonLink>
         )}
       </div>
     </Card>

@@ -11,7 +11,7 @@ import { exportRange, salesCsv, salesPerDay, sieFile, vatIn } from "@/concept/fi
 import { earningsPerHour, figuresFromBookings, monthFigures, occupancy } from "@/concept/finance/figures";
 import { buildOverview, changeShare } from "@/concept/finance/overview";
 import { periodRanges } from "@/concept/finance/periods";
-import { costsByKind, monthResult, recentResults, totalCosts } from "@/concept/finance/profit";
+import { costsByKind, monthResult, profitMargin, recentResults, totalCosts } from "@/concept/finance/profit";
 import { utilisation } from "@/concept/selectors";
 import { BRAND } from "@/concept/brand";
 
@@ -104,6 +104,11 @@ describe("costs and profit", () => {
     expect(result.costs).toBe(totalCosts(state.costs));
     expect(result.profit).toBe(result.revenue - result.costs);
     expect(recentResults(state, clock, 6).map((r) => r.month)).toEqual(["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]);
+  });
+
+  it("gives no margin for a month without revenue, so a loss never reads as break-even", () => {
+    expect(profitMargin({ month: "2026-10", revenue: 0, costs: 5000, profit: -5000 })).toBeNull();
+    expect(profitMargin({ month: "2026-10", revenue: 20000, costs: 5000, profit: 15000 })).toBe(0.75);
   });
 
   it("adds and removes costs through the store actions and ignores empty ones", () => {

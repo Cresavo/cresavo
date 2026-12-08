@@ -10,8 +10,9 @@ import { findCustomer, fullName } from "../../selectors";
 import { newActionRequestId } from "../../support/action-reference";
 import { ActionFailure, type ActionFailureInfo } from "../../ui/action-failure";
 import { Avatar } from "../../ui/avatar";
-import { Button } from "../../ui/button";
+import { Button, ButtonLink } from "../../ui/button";
 import { Chip, SearchInput } from "../../ui/controls";
+import { Notice } from "../../ui/notice";
 import { Sheet } from "../../ui/sheet";
 import { useStudio } from "../use-studio";
 import { dispatchWithUndoToast } from "../log/undo-toast";
@@ -36,6 +37,21 @@ export function SellPackageSheet({ onClose }: { onClose: () => void }) {
     if (dispatchWithUndoToast({ type: "package/sell", customerId: customer.id, serviceId: service.id, date: today }, t("packages.sold", { name: customer.firstName }))) onClose();
     else setFailure({ requestId: newActionRequestId(), reason: "payment.saleFailed" });
   };
+
+  // A sale needs a treatment and a customer; without one, say what to add first instead of a form that cannot finish.
+  const missing = !state.services.length ? "treatments" : !state.customers.length ? "customers" : undefined;
+  if (missing) {
+    return (
+      <Sheet open onClose={onClose} title={t("packages.sellTitle")} footer={<Button variant="ghost" onClick={onClose}>{t("common.close")}</Button>}>
+        <div className="space-y-4">
+          <Notice tone="info">{t(missing === "treatments" ? "packages.needsTreatment" : "packages.needsCustomer")}</Notice>
+          {missing === "treatments"
+            ? <ButtonLink href="/studio/more/services" variant="secondary">{t("services.add")}</ButtonLink>
+            : <ButtonLink href="/studio/customers/import" variant="secondary">{t("import.title")}</ButtonLink>}
+        </div>
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet

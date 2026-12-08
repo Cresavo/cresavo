@@ -1,8 +1,10 @@
 "use client";
 
+import { useLocale } from "@/app/components/locale-provider";
 import { addDays } from "@/concept/data/dates";
 import { t, tc } from "@/concept/i18n";
 import { formatMoney, formatNumber } from "@/concept/i18n/format";
+import { staffLine } from "@/concept/i18n/salon-eko-copy";
 import { dayBookings, revenueSplit, utilisation } from "@/concept/selectors";
 import { CalendarFeed, useCalendarFeeds } from "@/concept/studio/more/calendar-feed";
 import { StaffSchedule } from "@/concept/studio/ops/staff-schedule";
@@ -16,6 +18,7 @@ export default function StaffPage() {
   const monthStart = `${today.slice(0, 7)}-01`;
   const revenue = revenueSplit(state, today, monthStart, "staffId");
   const feeds = useCalendarFeeds();
+  const language = useLocale();
 
   return (
     <MorePage title={t("nav.staff")} subtitle={t("staff.subtitle")}>
@@ -30,7 +33,7 @@ export default function StaffPage() {
                 <StaffAvatar person={person} size="lg" />
                 <div className="min-w-0">
                   <p className="text-lg font-semibold">{person.firstName} {person.lastName}</p>
-                  <p className="text-sm text-text-secondary">{person.title} · {person.role}</p>
+                  {staffLine(person, language) && <p className="text-sm text-text-secondary">{staffLine(person, language)}</p>}
                 </div>
               </div>
               <p className="max-w-reading text-sm">{person.bio}</p>

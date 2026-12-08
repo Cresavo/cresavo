@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
-import { COST_KINDS, costsByKind, recentResults, totalCosts } from "../../finance/profit";
+import { COST_KINDS, costsByKind, profitMargin, recentResults, totalCosts } from "../../finance/profit";
 import type { CostKind } from "../../finance/types";
 import { t } from "../../i18n";
 import { formatMoney, formatMonth, formatNumber } from "../../i18n/format";
@@ -22,7 +22,8 @@ export function CostsSection() {
   const { state, today, minutes } = useStudio();
   const results = recentResults(state, { today, minutes }, MONTHS_SHOWN);
   const last = results[results.length - 1];
-  const margin = last.revenue ? last.profit / last.revenue : 0;
+  const margin = profitMargin(last);
+  const amounts = { revenue: formatMoney(last.revenue), costs: formatMoney(last.costs) };
 
   return (
     <Section title={t("finance.costs")}>
@@ -31,7 +32,7 @@ export function CostsSection() {
           <div>
             <p className="text-sm text-text-secondary">{t("finance.profitIn", { month: formatMonth(last.month) })}</p>
             <p className="mt-1 text-3xl font-semibold tabular-nums tracking-tight">{formatMoney(last.profit)}</p>
-            <p className="mt-1 text-sm text-text-secondary">{t("finance.profitNote", { revenue: formatMoney(last.revenue), costs: formatMoney(last.costs), margin: t("format.percent", { value: formatNumber(margin * 100) }) })}</p>
+            <p className="mt-1 text-sm text-text-secondary">{margin === null ? t("finance.profitNoteNoRevenue", amounts) : t("finance.profitNote", { ...amounts, margin: t("format.percent", { value: formatNumber(margin * 100) }) })}</p>
           </div>
           <ColumnChart
             label={t("finance.profitPerMonth")}

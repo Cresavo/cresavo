@@ -14,6 +14,8 @@ All notable changes to this project are documented here. Format follows
 - Rate limits retain active windows at capacity, and the receptionist test-call budget is shared across workers when Postgres is configured.
 - Recheck booking manage links under the salon lock so a corrected contact address immediately revokes old links, including retries.
 - Limit login request bodies and reserve a rate-limit attempt before reading them.
+- **Studio polish: the remaining twenty audit findings are fixed** ([STUDIO_POLISH_AUDIT](docs/design/STUDIO_POLISH_AUDIT.md)). Among them: selling a package or opening an empty day now says what to set up first; Plan in the campaign calendar starts the offer on the chosen day; MCP status shows Checking or Unavailable until discovery confirms it, and a failed lookup can be retried; staff cards translate demo roles and closed weekdays explain themselves; an empty customer history says so; taps on lunch or off-shift time no longer open a draft; dictation adds to a typed message instead of replacing it; a partly typed gift card code is no longer flagged as unknown; a month with costs but no revenue shows no misleading margin; the gift card amount steps by one; and a long salon name wraps in the sidebar. English and Swedish.
+- The booking-link page offers new times for a visit whose treatment the salon has since hidden or deleted, with the visit's own length and the staff who do it; the salon still checks every move, and the booking page still never lists the hidden treatment.
 
 
 ### Added

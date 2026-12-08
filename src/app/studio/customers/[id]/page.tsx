@@ -180,9 +180,11 @@ export default function CustomerPage() {
           )}
           {tab === "history" && (
             <>
-              <Card className="overflow-hidden">
-                <BookingList bookings={history} onOpen={setSheet} />
-              </Card>
+              {history.length ? (
+                <Card className="overflow-hidden">
+                  <BookingList bookings={history} onOpen={setSheet} />
+                </Card>
+              ) : <p className="text-sm text-text-secondary">{t("customer.noPastVisits")}</p>}
               {state.modules.stock && !viewer && <CustomerProducts customerId={customer.id} />}
               {state.modules.journal && journalNotes.length > 0 && (
                 <Section title={t("customer.journalNotes")} action={<Button size="sm" variant="ghost" onClick={() => setTab("journal")}>{t("customer.openJournal")}</Button>}>

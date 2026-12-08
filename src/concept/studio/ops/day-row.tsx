@@ -3,23 +3,25 @@
 import type { ReactNode } from "react";
 import { t } from "../../i18n";
 import { Switch } from "../../ui/controls";
+import { cx } from "../../ui/cx";
 import { TimeField } from "./time-field";
 
 /**
  * One line of an hours editor: a name, an on/off switch and the times, which open in place when the switch is turned
  * on and fold away when it is turned off (below the name on phones, beside it from `sm`). The times stay mounted so
- * they can fold; while off they are inert, so they are neither focusable nor read out.
+ * they can fold; while off they are inert, so they are neither focusable nor read out. A `locked` day cannot be
+ * turned on here (the salon is closed), so its switch is disabled and the reason shows on every width.
  */
-export function DayRow({ label, on, switchLabel, onToggle, children, off }: { label: string; on: boolean; switchLabel: string; onToggle: () => void; children: ReactNode; off: string }) {
+export function DayRow({ label, on, switchLabel, onToggle, children, off, locked }: { label: string; on: boolean; switchLabel: string; onToggle: () => void; children: ReactNode; off: string; locked?: boolean }) {
   return (
     <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 sm:grid-cols-[6rem_auto_1fr]">
       <span className="text-sm font-medium">{label}</span>
-      <Switch checked={on} label={switchLabel} onChange={onToggle} />
+      <Switch checked={on} disabled={locked} label={switchLabel} onChange={onToggle} />
       <div className="col-span-2 min-w-0 sm:col-span-1">
         <div className="ui-reveal" data-open={on || undefined} inert={!on}>
           <div><div className="pt-2 sm:pt-0">{children}</div></div>
         </div>
-        {!on && <span className="hidden text-sm text-text-secondary sm:inline">{off}</span>}
+        {!on && <span className={cx("text-sm text-text-secondary", !locked && "hidden sm:inline")}>{off}</span>}
       </div>
     </div>
   );

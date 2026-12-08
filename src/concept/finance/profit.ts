@@ -28,6 +28,11 @@ export function monthResult(state: DemoState, month: string, clock: Clock): Mont
   return { month, revenue, costs, profit: revenue - costs };
 }
 
+/** Profit as a share of revenue; null without revenue, where a margin has no meaning. */
+export function profitMargin(result: MonthResult): number | null {
+  return result.revenue > 0 ? result.profit / result.revenue : null;
+}
+
 /** The last full months, oldest first. */
 export function recentResults(state: DemoState, clock: Clock, count: number): MonthResult[] {
   const last = shiftMonth(clock.today.slice(0, 7), -1);

@@ -5,7 +5,7 @@ import { buildStaffFeed } from "@/concept/calendar/feed";
 import { createDemoState } from "@/concept/data/generate";
 import type { DemoState } from "@/concept/data/types";
 import { figuresFromBookings } from "@/concept/finance/figures";
-import { balanceOf, findGiftCard, giftCardCode, giftCardLiability, MAX_AMOUNT, MIN_AMOUNT, paidWithCards } from "@/concept/giftcards/cards";
+import { balanceOf, findGiftCard, giftCardCode, giftCardLiability, isCompleteCode, MAX_AMOUNT, MIN_AMOUNT, paidWithCards } from "@/concept/giftcards/cards";
 import { applyAction } from "@/concept/log/capture";
 import { packageFor, packageLiability, visitsLeft } from "@/concept/packages/packages";
 import { dayBookings } from "@/concept/selectors";
@@ -59,6 +59,18 @@ describe("gift cards", () => {
     expect(findGiftCard(paid, card.code)).toBeDefined();
     // The booking is paid in full, so a second redemption does nothing.
     expect(reduce(paid, { type: "giftcard/redeem", code: card.code, bookingId: upcoming.id, date: today })).toBe(paid);
+  });
+
+  it("treats a code as complete only at full length, however it is typed or pasted", () => {
+    const state = sold(base);
+    const code = state.giftCards[0].code;
+    expect(isCompleteCode(state, code.slice(0, 4))).toBe(false);
+    expect(isCompleteCode(state, code.slice(0, -1))).toBe(false);
+    expect(isCompleteCode(state, code)).toBe(true);
+    expect(isCompleteCode(state, ` ${code.toLowerCase().replace(/-/g, " ")} `)).toBe(true);
+    // Before any card is sold, the length of the code the business would issue decides.
+    expect(isCompleteCode(base, "EKO-AAAA-AAA")).toBe(false);
+    expect(isCompleteCode(base, "EKO-AAAA-AAAA")).toBe(true);
   });
 
   it("uses only what is left on a small card, leaving the rest of the booking unpaid", () => {

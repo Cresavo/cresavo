@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Gift } from "lucide-react";
-import { balanceOf, findGiftCard, normalizeCode, remainingForCards, redeemable } from "../../giftcards/cards";
+import { balanceOf, findGiftCard, isCompleteCode, normalizeCode, remainingForCards, redeemable } from "../../giftcards/cards";
 import { t } from "../../i18n";
 import { formatMinor } from "../../booking/policy-summary";
 import { toMinor } from "../../booking/protection";
@@ -30,6 +30,10 @@ export function RedeemSheet({ bookingId, onBack, onClose }: { bookingId: string;
   const amount = card ? redeemable(state, card, booking) : 0;
   const name = findCustomer(state, booking.customerId)?.firstName ?? "";
 
+  const lookUp = () => {
+    if (!lookupId && !failure && amount <= 0) setLookupId(newActionRequestId());
+  };
+
   const pay = () => {
     if (!dispatchWithUndoToast({ type: "giftcard/redeem", code, bookingId, date: today }, t("giftcards.paid", { amount: money(amount) }))) {
       setFailure({ requestId: newActionRequestId(), reason: "payment.failed" });
@@ -53,13 +57,16 @@ export function RedeemSheet({ bookingId, onBack, onClose }: { bookingId: string;
     >
       <div className="space-y-3">
         <p className="text-sm text-text-secondary">{t("payment.simulated")}</p>
+        {/* A code still being typed stays neutral: leaving the field reports a whole unknown code, Enter looks up any code. */}
         <Field width="short" label={t("giftcards.payCode")}>
           <TextInput value={code} onChange={(event) => {
             setCode(event.target.value);
             setLookupId(undefined);
             setFailure(undefined);
           }} onBlur={() => {
-            if (!lookupId && !failure && amount <= 0 && normalizeCode(code)) setLookupId(newActionRequestId());
+            if (isCompleteCode(state, code)) lookUp();
+          }} onKeyDown={(event) => {
+            if (event.key === "Enter" && normalizeCode(code)) lookUp();
           }} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder={t("giftcards.codeExample")} autoFocus />
         </Field>
         {failure ? <ActionFailure failure={failure} /> : (

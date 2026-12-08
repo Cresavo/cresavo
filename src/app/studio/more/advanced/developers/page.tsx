@@ -15,7 +15,7 @@ import { Card, Section } from "@/concept/ui/card";
 export default function DevelopersPage() {
   const pairing = usePairing();
   const { state } = useStudio();
-  const { info, failed } = useProtocolInfo();
+  const { info, failed, retry } = useProtocolInfo();
   return (
     <AdvancedSubPage title={t("advanced.developers")} subtitle={t("advanced.developers.description")}>
       <ConnectCard />
@@ -24,7 +24,7 @@ export default function DevelopersPage() {
         {(state.industry || !pairing || !PUBLIC_DEMO) && <div id="connect" data-help-id="developers.connect"><Section title={t("data.connect")}>
           {state.industry ? <Card className="p-5 text-body text-text-secondary">{t("setup.assistantHint")}</Card>
             : PUBLIC_DEMO ? <Card className="p-5 text-body text-text-secondary">{t("data.publicDemo")}</Card>
-            : <ConnectSection info={info} failed={failed} />}
+            : <ConnectSection info={info} failed={failed} onRetry={retry} />}
         </Section></div>}
         <Section title={t("data.ai")}>
           {state.industry ? <Card className="p-5">{t("ai.localRules")}</Card> : <AiSection />}
@@ -36,7 +36,7 @@ export default function DevelopersPage() {
         )}
         <Section title={t("data.developers")}>
           <p className="text-sm text-text-secondary">{t("data.developersText")}</p>
-          <ProtocolList info={info} />
+          <ProtocolList info={info} failed={failed} />
         </Section>
       </div>
     </AdvancedSubPage>
